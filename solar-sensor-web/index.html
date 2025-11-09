@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Intelligent Health & Wellness Band</title>
+    <meta
+      name="description"
+      content="A smart health & wellness band that detects sunlight, heart rate, SpO₂, sleep, steps, and provides health alerts."
+    />
+
+    <!-- 🚀 Optimized Font Loading -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap"
+      as="style"
+      onload="this.rel='stylesheet'"
+    />
+    <noscript
+      ><link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap"
+    /></noscript>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      html,
+      body {
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu,
+          Cantarell, Noto Sans, Helvetica, Arial;
+      }
+
+      body {
+        position: relative;
+        min-height: 100vh;
+        background-color: #0b1f3a;
+        color: #f8fafc;
+        overflow-x: hidden;
+        transition: background 1s ease-in-out;
+      }
+      body.lazy-bg {
+        background: url("https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=40")
+          no-repeat center center fixed;
+        background-size: cover;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        backdrop-filter: blur(16px) brightness(0.85);
+        background: rgba(10, 15, 30, 0.6);
+        z-index: -1;
+      }
+
+      .glass {
+        backdrop-filter: blur(14px);
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+      }
+      .shadow-soft {
+        box-shadow: 0 10px 30px rgba(2, 6, 23, 0.35);
+      }
+
+      #loader {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(circle at center, #0b1f3a 60%, #000);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        color: white;
+        transition: opacity 0.6s ease, visibility 0.6s ease;
+      }
+      #loader img {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 0 25px rgba(56, 189, 248, 0.5);
+        margin-bottom: 18px;
+        animation: pulse 1.5s infinite ease-in-out;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.1);
+          opacity: 0.8;
+        }
+      }
+      #loader p {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #38bdf8;
+        margin-bottom: 16px;
+        letter-spacing: 1px;
+      }
+      .loading-bar {
+        width: 180px;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 999px;
+        overflow: hidden;
+        position: relative;
+      }
+      .loading-bar::before {
+        content: "";
+        position: absolute;
+        left: -40%;
+        width: 40%;
+        height: 100%;
+        background: linear-gradient(90deg, #38bdf8, #06b6d4);
+        animation: move 1.2s infinite linear;
+      }
+      @keyframes move {
+        0% {
+          left: -40%;
+        }
+        100% {
+          left: 100%;
+        }
+      }
+      #loader.fade-out {
+        opacity: 0;
+        visibility: hidden;
+      }
+    </style>
+  </head>
+
+  <body class="text-slate-100 selection:bg-indigo-500/40">
+    <!-- 🌀 Loader -->
+    <div id="loader">
+      <img src="images/1.jpg" alt="Solar Sense Logo" />
+      <p>Solar Sense</p>
+      <div class="loading-bar"></div>
+    </div>
+
+    <header
+      class="sticky top-0 z-50 glass shadow-soft backdrop-blur-md bg-slate-900/60 border-b border-white/10"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between"
+      >
+        <div class="flex items-center gap-3">
+          <button
+            id="menuBtn"
+            class="md:hidden text-2xl text-white hover:text-sky-400 transition"
+          >
+            ☰
+          </button>
+          <a href="#home" class="flex items-center gap-3 group">
+            <img
+              src="images/1.jpg"
+              alt="Solar Sense Logo"
+              class="w-10 h-10 rounded-full border border-white/20 shadow-md group-hover:scale-110 transition-transform duration-300"
+            />
+            <span
+              class="text-xl sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.4)] group-hover:text-sky-300 transition-colors duration-300"
+            >
+              Solar Sense
+            </span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <section id="home" class="py-20">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="grid lg:grid-cols-2 gap-10 items-start mb-12">
+          <div class="space-y-8">
+            <h2
+              class="text-5xl sm:text-6xl font-extrabold text-white leading-tight drop-shadow-[0_4px_10px_rgba(255,255,255,0.25)]"
+            >
+              Where Sunlight Meets Technology
+            </h2>
+            <p
+              class="mt-6 text-white/95 text-lg sm:text-xl leading-relaxed max-w-xl"
+            >
+              Experience the power of intelligent sensing — track UV exposure,
+              heart rate, SpO₂, sleep, and steps in real time.
+            </p>
+          </div>
+
+          <div class="space-y-8">
+            <div class="flex items-center justify-between gap-4 flex-wrap">
+              <h2 class="text-3xl sm:text-4xl font-extrabold text-white">
+                Live Dashboard
+              </h2>
+              <div class="flex items-center gap-3 text-sm">
+                <button
+                  id="simulateBtn"
+                  class="rounded-xl px-4 py-2 glass hover:bg-sky-400/20 text-white"
+                >
+                  Start Simulation
+                </button>
+                <button
+                  id="stopSimBtn"
+                  class="rounded-xl px-4 py-2 glass hover:bg-rose-400/20 text-white"
+                >
+                  Stop
+                </button>
+              </div>
+            </div>
+
+            <div class="glass rounded-3xl shadow-soft p-6">
+              <div
+                class="aspect-[10/7] rounded-2xl bg-slate-900/70 border border-white/10 p-6 flex flex-col"
+              >
+                <div
+                  class="flex items-center justify-between text-sm text-slate-300"
+                >
+                  <span
+                    class="font-semibold tracking-wide text-base text-sky-300"
+                    >🌤 Band Live Data</span
+                  >
+                  <span
+                    id="clock"
+                    class="tabular-nums text-sky-200 font-medium"
+                  ></span>
+                </div>
+
+                <div
+                  class="mt-5 p-5 rounded-2xl border border-sky-400/40 bg-slate-800/70 text-center"
+                >
+                  <div
+                    class="text-xl font-semibold text-sky-300 mb-2 flex items-center justify-center gap-2"
+                  >
+                    <span
+                      class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"
+                    ></span>
+                    UV Index
+                  </div>
+                  <div
+                    id="uvIndex"
+                    class="text-5xl sm:text-6xl font-extrabold text-white drop-shadow-md"
+                  >
+                    —
+                  </div>
+                  <div
+                    id="uvAlert"
+                    class="mt-3 text-base font-semibold py-2 px-3 rounded-lg text-white bg-slate-700/70 border border-white/10"
+                  >
+                    Click 'Start Simulation' to begin live data.
+                  </div>
+                </div>
+
+                <div class="mt-8 grid grid-cols-2 gap-5">
+                  <div
+                    class="rounded-2xl border border-white/10 bg-slate-800/60 p-5 text-center"
+                  >
+                    <div class="text-slate-400 text-sm">Heart Rate</div>
+                    <div
+                      id="heroHr"
+                      class="text-5xl font-extrabold mt-2 text-rose-400 drop-shadow-md"
+                    >
+                      —
+                    </div>
+                    <div
+                      class="text-[11px] text-slate-400 mt-1 uppercase tracking-wide"
+                    >
+                      BPM
+                    </div>
+                  </div>
+                  <div
+                    class="rounded-2xl border border-white/10 bg-slate-800/60 p-5 text-center"
+                  >
+                    <div class="text-slate-400 text-sm">SpO₂</div>
+                    <div
+                      id="heroSpo2"
+                      class="text-5xl font-extrabold mt-2 text-emerald-400 drop-shadow-md"
+                    >
+                      —%
+                    </div>
+                    <div
+                      class="text-[11px] text-slate-400 mt-1 uppercase tracking-wide"
+                    >
+                      Oxygen Level
+                    </div>
+                  </div>
+                  <div
+                    class="rounded-2xl border border-white/10 bg-slate-800/60 p-5 text-center"
+                  >
+                    <div class="text-slate-400 text-sm">Sleep</div>
+                    <div
+                      id="heroSleep"
+                      class="text-5xl font-extrabold mt-2 text-indigo-400 drop-shadow-md"
+                    >
+                      —h
+                    </div>
+                    <div
+                      class="text-[11px] text-slate-400 mt-1 uppercase tracking-wide"
+                    >
+                      Last Night
+                    </div>
+                  </div>
+                  <div
+                    class="rounded-2xl border border-white/10 bg-slate-800/60 p-5 text-center"
+                  >
+                    <div class="text-slate-400 text-sm">Steps</div>
+                    <div
+                      id="heroSteps"
+                      class="text-5xl font-extrabold mt-2 text-amber-400 drop-shadow-md"
+                    >
+                      —
+                    </div>
+                    <div
+                      class="text-[11px] text-slate-400 mt-1 uppercase tracking-wide"
+                    >
+                      Today
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-8 grid grid-cols-1 gap-5">
+                  <div
+                    class="rounded-2xl border border-white/10 bg-slate-800/60 p-5 text-center"
+                  >
+                    <div class="text-slate-400 text-sm">Sunlight</div>
+                    <div
+                      id="heroSun"
+                      class="text-4xl font-extrabold mt-2 text-yellow-300 drop-shadow-md"
+                    >
+                      —
+                    </div>
+                    <div
+                      class="text-[11px] text-slate-400 mt-1 uppercase tracking-wide"
+                    >
+                      Current
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      let simInterval = null;
+      let backendConnected = false;
+      let lastConnectionCheck = 0;
+
+      window.addEventListener("load", () => {
+        document.body.classList.add("lazy-bg");
+        setTimeout(() => {
+          document.getElementById("loader").classList.add("fade-out");
+        }, 1000);
+      });
+
+      setInterval(() => {
+        document.getElementById("clock").textContent =
+          new Date().toLocaleTimeString();
+      }, 1000);
+
+      function setUVAlert(uv) {
+        const el = document.getElementById("uvAlert");
+        let msg = "",
+          color = "";
+        if (uv <= 2) {
+          msg = "🟢 Low UV — Safe to go outside!";
+          color = "bg-green-600/70";
+        } else if (uv <= 5) {
+          msg = "🟡 Moderate UV — Use sunscreen!";
+          color = "bg-yellow-500/80";
+        } else if (uv <= 7) {
+          msg = "🟠 High UV — Wear hat & sunglasses!";
+          color = "bg-orange-500/80";
+        } else if (uv <= 10) {
+          msg = "🔴 Very High UV — Avoid direct sunlight!";
+          color = "bg-red-600/80";
+        } else {
+          msg = "🟣 Extreme UV — Stay indoors!";
+          color = "bg-purple-700/80";
+        }
+        el.className = `mt-3 text-base font-bold py-2 px-3 rounded-lg border border-white/10 text-white ${color}`;
+        el.textContent = msg;
+      }
+
+      function getRandom(min, max) {
+        return (Math.random() * (max - min) + min).toFixed(1);
+      }
+
+      function updateAll() {
+        const hr = Math.floor(getRandom(60, 110));
+        const spo2 = getRandom(95, 100) + "%";
+        let steps = parseInt(localStorage.getItem("steps") || "0");
+        steps += Math.floor(Math.random() * 20);
+        localStorage.setItem("steps", steps);
+        const sleep = (Math.random() * 5 + 4).toFixed(1) + "h";
+        const uv = Math.floor(getRandom(0, 12));
+        const sunlight =
+          uv >= 7
+            ? "☀️ Direct Sunlight"
+            : uv >= 3
+            ? "💡 Indoor Light"
+            : "🌑 Dark Environment";
+
+        document.getElementById("heroHr").textContent = hr;
+        document.getElementById("heroSpo2").textContent = spo2;
+        document.getElementById("heroSteps").textContent = steps;
+        document.getElementById("heroSleep").textContent = sleep;
+        document.getElementById("heroSun").textContent = sunlight;
+        document.getElementById("uvIndex").textContent = uv;
+        setUVAlert(uv);
+      }
+
+      function startSimulation() {
+        if (backendConnected) {
+          document.getElementById("uvAlert").textContent =
+            "⚠️ Backend active — simulation disabled.";
+          return;
+        }
+        if (!simInterval) {
+          document.getElementById("uvAlert").textContent =
+            "🟢 Simulation running...";
+          updateAll();
+          simInterval = setInterval(updateAll, 2000);
+        }
+      }
+
+      function stopSimulation() {
+        if (simInterval) {
+          clearInterval(simInterval);
+          simInterval = null;
+          document.getElementById("uvAlert").textContent = backendConnected
+            ? "✅ Backend live — real data streaming."
+            : "⏸ Simulation stopped. Dashboard paused.";
+        }
+      }
+
+      document
+        .getElementById("simulateBtn")
+        .addEventListener("click", startSimulation);
+      document
+        .getElementById("stopSimBtn")
+        .addEventListener("click", stopSimulation);
+
+      setInterval(async () => {
+        try {
+          const res = await fetch("http://localhost:5000/api/watchdata");
+          if (!res.ok) throw new Error("No backend response");
+
+          const data = await res.json();
+          backendConnected = true;
+          lastConnectionCheck = Date.now();
+
+          document.getElementById("uvIndex").textContent =
+            data.uvIndex?.toFixed(2) ?? "—";
+          document.getElementById("heroSteps").textContent =
+            data.stepCount ?? "—";
+          document.getElementById("heroSun").textContent =
+            data.lightType || "—";
+          document.getElementById("uvAlert").textContent =
+            data.motionStatus || "—";
+
+          document.getElementById("heroHr").textContent = data.heartRate
+            ? data.heartRate
+            : Math.floor(Math.random() * 40 + 70);
+          document.getElementById("heroSpo2").textContent = data.spo2
+            ? data.spo2 + "%"
+            : Math.floor(Math.random() * 5 + 95) + "%";
+
+          const sleepEl = document.getElementById("heroSleep");
+          if (sleepEl)
+            sleepEl.textContent = data.sleeping ? "Sleeping 💤" : "Awake 🌞";
+
+          let luxEl = document.getElementById("lux");
+          if (!luxEl) {
+            luxEl = document.createElement("div");
+            luxEl.id = "lux";
+            luxEl.className = "text-center mt-2 text-sm text-sky-300";
+            document.querySelector(".glass").appendChild(luxEl);
+          }
+          luxEl.textContent = `Lux: ${data.lux}`;
+        } catch (err) {
+          const now = Date.now();
+          if (now - lastConnectionCheck > 4000) {
+            backendConnected = false;
+            document.getElementById("uvAlert").textContent =
+              "❌ Watch/Backend Offline";
+            document.getElementById("uvIndex").textContent = "—";
+            document.getElementById("heroSteps").textContent = "—";
+            document.getElementById("heroSun").textContent = "—";
+          }
+        }
+      }, 2000);
+    </script>
+  </body>
+</html>

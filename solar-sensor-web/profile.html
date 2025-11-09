@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="relative min-h-screen font-sans text-white bg-[url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center bg-fixed">
+
+  <!-- Frosted overlay -->
+  <div class="absolute inset-0 bg-black/40 backdrop-blur-2xl"></div>
+
+  <!-- Page content wrapper -->
+  <div class="relative z-10 flex flex-col min-h-screen">
+<!-- Header -->
+<header class="bg-gradient-to-r from-stone-800 via-stone-700 to-stone-800 backdrop-blur-md sticky top-0 z-50 p-4 border-b border-stone-600 flex justify-between items-center shadow">
+  <h1 class="text-xl font-bold text-white">👤 User Profile</h1>
+  <a href="index.html" class="text-white hover:text-sky-400 transition">🏠 Home</a>
+</header>
+
+
+    <!-- Main Content -->
+    <main class="flex-1 flex items-center justify-center px-4 py-8">
+      
+      <!-- Profile Card -->
+      <div class="bg-gradient-to-br from-black/70 via-black/50 to-white/10 backdrop-blur-xl border border-white/20 p-8 rounded-2xl shadow-2xl w-full max-w-lg space-y-6">
+        <h2 class="text-2xl font-semibold text-center">Customize Your Profile</h2>
+
+        <!-- Profile Picture -->
+        <div class="flex flex-col items-center space-y-3">
+          <img id="profilePic" src="https://via.placeholder.com/120" alt="Profile Picture" class="w-28 h-28 rounded-full border-4 border-sky-400 object-cover">
+          <input type="file" id="picInput" accept="image/*" class="text-sm text-white">
+        </div>
+
+        <!-- Profile Form -->
+        <form id="profileForm" class="space-y-4">
+
+          <!-- Name -->
+          <div>
+            <label class="block mb-1 font-medium">Name</label>
+            <input type="text" id="name" class="w-full rounded-xl p-3 bg-white/70 text-black backdrop-blur-md border border-white/30 placeholder-gray-700 focus:ring-2 focus:ring-sky-400 outline-none" placeholder="John Doe">
+          </div>
+
+          <!-- Email -->
+          <div>
+            <label class="block mb-1 font-medium">Email</label>
+            <input type="email" id="email" class="w-full rounded-xl p-3 bg-white/70 text-black backdrop-blur-md border border-white/30 placeholder-gray-700 focus:ring-2 focus:ring-sky-400 outline-none" placeholder="example@mail.com">
+          </div>
+
+          <!-- Gender -->
+          <div>
+            <label class="block mb-1 font-medium">Gender</label>
+            <select id="gender" class="w-full rounded-xl p-3 bg-white/70 text-black backdrop-blur-md border border-white/30 focus:ring-2 focus:ring-sky-400 outline-none">
+              <option value="">Select Gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <!-- Weight / Height -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block mb-1 font-medium">Weight (kg)</label>
+              <input type="number" id="weight" class="w-full rounded-xl p-3 bg-white/70 text-black backdrop-blur-md border border-white/30 placeholder-gray-700 focus:ring-2 focus:ring-sky-400 outline-none" placeholder="70">
+            </div>
+            <div>
+              <label class="block mb-1 font-medium">Height (cm)</label>
+              <input type="number" id="height" class="w-full rounded-xl p-3 bg-white/70 text-black backdrop-blur-md border border-white/30 placeholder-gray-700 focus:ring-2 focus:ring-sky-400 outline-none" placeholder="170">
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="flex flex-col sm:flex-row gap-4 pt-4">
+            <button type="button" id="saveBtn" class="flex-1 bg-sky-500 hover:bg-sky-400 text-white font-semibold py-2.5 rounded-xl transition">Save Profile</button>
+            <button type="button" id="clearBtn" class="flex-1 bg-amber-400 hover:bg-amber-300 text-black font-semibold py-2.5 rounded-xl transition">Clear</button>
+            <button type="button" id="deleteBtn" class="flex-1 bg-rose-500 hover:bg-rose-400 text-white font-semibold py-2.5 rounded-xl transition">Delete / Logout</button>
+          </div>
+
+        </form>
+      </div>
+    </main>
+
+
+
+<script>
+  const form = document.getElementById("profileForm");
+  const profilePic = document.getElementById("profilePic");
+  const picInput = document.getElementById("picInput");
+
+  // Load saved profile data on page load
+  window.addEventListener("DOMContentLoaded", () => {
+    const savedProfile = JSON.parse(localStorage.getItem("userProfile"));
+    if (savedProfile) {
+      document.getElementById("name").value = savedProfile.name || "";
+      document.getElementById("email").value = savedProfile.email || "";
+      document.getElementById("gender").value = savedProfile.gender || "";
+      document.getElementById("weight").value = savedProfile.weight || "";
+      document.getElementById("height").value = savedProfile.height || "";
+      if (savedProfile.pic) {
+        profilePic.src = savedProfile.pic;
+      }
+    }
+  });
+
+  // Save profile to localStorage
+  document.getElementById("saveBtn").addEventListener("click", () => {
+    const userProfile = {
+      name: document.getElementById("name").value,
+      email: document.getElementById("email").value,
+      gender: document.getElementById("gender").value,
+      weight: document.getElementById("weight").value,
+      height: document.getElementById("height").value,
+      pic: profilePic.src
+    };
+    localStorage.setItem("userProfile", JSON.stringify(userProfile));
+    alert("✅ Profile saved locally!");
+  });
+
+  // Clear form but keep localStorage
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    form.reset();
+    profilePic.src = "https://via.placeholder.com/120";
+  });
+
+  // Delete profile from localStorage
+  document.getElementById("deleteBtn").addEventListener("click", () => {
+    localStorage.removeItem("userProfile");
+    form.reset();
+    profilePic.src = "https://via.placeholder.com/120";
+    alert("❌ Profile deleted!");
+  });
+
+  // Preview selected profile picture & convert to base64
+  picInput.addEventListener("change", (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        profilePic.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+</script>
+
+</body>
+</html>

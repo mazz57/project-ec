@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products - UV-Aware Band</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Fullscreen background wallpaper with frosted overlay */
+    body {
+      background: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+      position: relative;
+      min-height: 100vh;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6); /* dark overlay */
+      backdrop-filter: blur(12px);       /* frosted glass blur */
+      z-index: -1;
+    }
+  </style>
+</head>
+<body class="text-slate-100 font-sans">
+
+  <!-- Header -->
+  <header class="bg-white/10 backdrop-blur-lg sticky top-0 z-50 p-4 border-b border-white/20 flex justify-between items-center rounded-b-xl">
+    <h1 class="text-xl font-bold text-black">Our Products</h1>
+    <a href="index.html" class="text-black hover:text-gray-700">🏠 Home</a>
+  </header>
+
+  <main class="max-w-6xl mx-auto mt-10 px-4 space-y-10">
+
+    <!-- Product Grid -->
+    <section>
+      <h2 class="text-3xl font-bold text-black mb-6 text-center">Smart UV-Aware Watches</h2>
+      <div class="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Watch 1 -->
+        <div onclick="openModal('Solar Sense Basic','Real-time UV Index Detection for Sun Safety.','₹4,999','https://via.placeholder.com/400')"
+             class="cursor-pointer bg-white/10 backdrop-blur-lg p-6 rounded-2xl shadow-xl flex flex-col items-center space-y-4 hover:bg-white/20 transition">
+          <img src="https://via.placeholder.com/200" alt="UV Watch 1" class="rounded-2xl border border-white/20">
+          <h3 class="text-xl font-semibold text-black">Solar Sense Basic</h3>
+          <p class="text-slate-200 text-center text-sm">Real-time UV Index Detection for Sun Safety.</p>
+          <p class="text-black font-bold">₹4,999</p>
+        </div>
+
+        <!-- Watch 2 -->
+        <div onclick="openModal('Solar Sense Sport','UV Monitoring with Step Counting, Sleep Tracking, and Advanced Fitness Insights.','₹7,499','https://via.placeholder.com/400')"
+             class="cursor-pointer bg-white/10 backdrop-blur-lg p-6 rounded-2xl shadow-xl flex flex-col items-center space-y-4 hover:bg-white/20 transition">
+          <img src="https://via.placeholder.com/200" alt="UV Watch 2" class="rounded-2xl border border-white/20">
+          <h3 class="text-xl font-semibold text-black">Solar Sense Sport</h3>
+          <p class="text-slate-200 text-center text-sm">UV Monitoring with Step Counting, Sleep Tracking, and Advanced Fitness Insights.</p>
+          <p class="text-black font-bold">₹7,499</p>
+        </div>
+
+        <!-- Watch 3 -->
+        <div onclick="openModal('Solar Sense AI','Full-spectrum UV Monitoring, Smart Fitness Features, and Integrated AI Voice Assistant for Seamless Interaction.','₹9,999','https://via.placeholder.com/400')"
+             class="cursor-pointer bg-white/10 backdrop-blur-lg p-6 rounded-2xl shadow-xl flex flex-col items-center space-y-4 hover:bg-white/20 transition">
+          <img src="https://via.placeholder.com/200" alt="UV Watch 3" class="rounded-2xl border border-white/20">
+          <h3 class="text-xl font-semibold text-black">Solar Sense AI</h3>
+          <p class="text-slate-200 text-center text-sm">Full-spectrum UV Monitoring, Smart Fitness Features, and Integrated AI Voice Assistant for Seamless Interaction.</p>
+          <p class="text-black font-bold">₹9,999</p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal -->
+  <div id="productModal" class="fixed inset-0 bg-black/70 backdrop-blur flex items-center justify-center hidden z-50">
+    <div class="bg-white/10 backdrop-blur-lg rounded-2xl shadow-xl max-w-lg w-full p-6 relative border border-white/20">
+      <button onclick="closeModal()" class="absolute top-3 right-3 text-2xl text-slate-300 hover:text-white">✕</button>
+      <img id="modalImg" src="" alt="Watch Image" class="w-full rounded-2xl border border-white/20 mb-4">
+      <h3 id="modalName" class="text-2xl font-bold text-black mb-2"></h3>
+      <p id="modalDesc" class="text-slate-200 mb-4"></p>
+      <p id="modalPrice" class="text-black font-bold mb-4"></p>
+      <!-- Dynamic Buy Now -->
+      <a id="buyNowLink" 
+         href="#" 
+         class="block bg-black hover:bg-gray-800 text-white font-semibold px-4 py-2 rounded-xl text-center">
+         Buy Now
+      </a>
+    </div>
+  </div>
+
+  <script>
+    function openModal(name, desc, price, img) {
+      document.getElementById('modalName').textContent = name;
+      document.getElementById('modalDesc').textContent = desc;
+      document.getElementById('modalPrice').textContent = price;
+      document.getElementById('modalImg').src = img;
+
+      // ✅ Pass product details to order.html using query params
+      const url = `order.html?name=${encodeURIComponent(name)}&price=${encodeURIComponent(price)}&img=${encodeURIComponent(img)}&desc=${encodeURIComponent(desc)}`;
+      document.getElementById('buyNowLink').setAttribute("href", url);
+
+      document.getElementById('productModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('productModal').classList.add('hidden');
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Now - UV-Aware Band</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-[url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center text-slate-100 font-sans">
+
+  <!-- Overlay for blur -->
+  <div class="flex-1 bg-slate-900/50 backdrop-blur-xl flex flex-col">
+
+<!-- Header -->
+<header class="bg-white/10 backdrop-blur-xl border-b border-white/20 sticky top-0 z-50 p-4 flex justify-between items-center">
+  <h1 class="text-xl font-bold text-black">Order Now</h1>
+  <a href="index.html" class="text-black hover:text-gray-700">🏠 Home</a>
+</header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-3xl mx-auto mt-10 px-4 w-full">
+
+      <!-- Pre-Order Card -->
+      <div class="bg-white/10 backdrop-blur-xl border border-white/20 p-6 rounded-2xl shadow-lg space-y-6">
+        <h2 class="text-xl font-semibold mb-4 text-sky-300">Reserve Your UV-Aware Band</h2>
+
+        <!-- Order Form -->
+        <form id="orderForm" class="space-y-6">
+
+          <!-- Customer Information -->
+          <div class="space-y-4">
+            <h2 class="text-2xl font-semibold text-center text-sky-200">👤 Customer Information</h2>
+
+            <div>
+              <label for="name" class="block font-medium mb-1 text-sky-100">Full Name</label>
+              <input type="text" id="name" name="name" required 
+                     class="w-full border-0 rounded-xl px-4 py-2 text-black placeholder-gray-600 bg-white/40 backdrop-blur-md" 
+                     placeholder="Enter your full name" />
+            </div>
+
+            <div>
+              <label for="email" class="block font-medium mb-1 text-sky-100">Email</label>
+              <input type="email" id="email" name="email" required 
+                     class="w-full border-0 rounded-xl px-4 py-2 text-black placeholder-gray-600 bg-white/40 backdrop-blur-md" 
+                     placeholder="Enter your email" />
+            </div>
+
+            <div>
+              <label for="phone" class="block font-medium mb-1 text-sky-100">Phone</label>
+              <input type="tel" id="phone" name="phone" required 
+                     class="w-full border-0 rounded-xl px-4 py-2 text-black placeholder-gray-600 bg-white/40 backdrop-blur-md" 
+                     placeholder="Enter your phone number" />
+            </div>
+
+            <div>
+              <label for="address" class="block font-medium mb-1 text-sky-100">Address</label>
+              <input type="text" id="address" name="address" required 
+                     class="w-full border-0 rounded-xl px-4 py-2 text-black placeholder-gray-600 bg-white/40 backdrop-blur-md" 
+                     placeholder="Enter your address" />
+            </div>
+          </div>
+
+          <!-- Product Selection -->
+          <fieldset class="space-y-4 pt-6 border-0">
+            <legend class="text-xl font-semibold text-center text-sky-200">🛒 Select Products</legend>
+            <div id="product-list" class="space-y-4"></div>
+            <div class="flex flex-wrap justify-center gap-4 pt-2">
+              <button type="button" onclick="addProductRow()" 
+                      class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl">
+                ➕ Add Product
+              </button>
+              <button type="button" onclick="removeLastProductRow()" 
+                      class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl">
+                ➖ Remove Last
+              </button>
+            </div>
+          </fieldset>
+
+          <!-- Payment Method -->
+          <section>
+            <h2 class="text-2xl font-bold text-sky-200 text-center mb-4">💳 Choose Payment Method</h2>
+            <fieldset id="payment-options" class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-0">
+              <label class="group relative flex items-center gap-3 rounded-xl px-4 py-3 cursor-pointer hover:bg-slate-200/60 bg-white/40 backdrop-blur-md">
+                <input type="radio" name="payment" value="Cash on Delivery" class="peer hidden" required>
+                <span class="text-black text-base font-medium">🚚 Cash on Delivery</span>
+                <span class="checkmark absolute top-2 right-2 hidden peer-checked:block">✅</span>
+              </label>
+              <label class="group relative flex items-center gap-3 rounded-xl px-4 py-3 cursor-pointer hover:bg-slate-200/60 bg-white/40 backdrop-blur-md">
+                <input type="radio" name="payment" value="UPI" class="peer hidden">
+                <span class="text-black text-base font-medium">🏧 UPI</span>
+                <span class="checkmark absolute top-2 right-2 hidden peer-checked:block">✅</span>
+              </label>
+              <label class="group relative flex items-center gap-3 rounded-xl px-4 py-3 cursor-pointer hover:bg-slate-200/60 bg-white/40 backdrop-blur-md">
+                <input type="radio" name="payment" value="GPay" class="peer hidden">
+                <span class="text-black text-base font-medium">📱 GPay</span>
+                <span class="checkmark absolute top-2 right-2 hidden peer-checked:block">✅</span>
+              </label>
+              <label class="group relative flex items-center gap-3 rounded-xl px-4 py-3 cursor-pointer hover:bg-slate-200/60 bg-white/40 backdrop-blur-md">
+                <input type="radio" name="payment" value="PhonePe" class="peer hidden">
+                <span class="text-black text-base font-medium">📲 PhonePe</span>
+                <span class="checkmark absolute top-2 right-2 hidden peer-checked:block">✅</span>
+              </label>
+            </fieldset>
+          </section>
+
+          <!-- Buttons -->
+          <div class="flex justify-center gap-4 pt-4">
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl">
+              Submit Order
+            </button>
+            <button type="reset" class="bg-white/70 hover:bg-gray-100 text-black px-6 py-2 rounded-xl backdrop-blur-md">
+              Reset
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </main>
+
+</body>
+</html>
+
+
+<script>
+function addProductRow() {
+  const productList = document.getElementById('product-list');
+
+  const row = document.createElement('div');
+  row.className = 'flex flex-wrap gap-4';
+
+  // Category box
+  const categoryBox = document.createElement('div');
+  categoryBox.className = 'flex-1 frosted-box';
+  categoryBox.innerHTML = `
+    <label class="block mb-1 text-black font-medium">Category</label>
+    <select>
+      <option>Electronics</option>
+      <option>Clothing</option>
+      <option>Accessories</option>
+    </select>
+  `;
+  row.appendChild(categoryBox);
+
+  // Product box
+  const productBox = document.createElement('div');
+  productBox.className = 'flex-1 frosted-box';
+  productBox.innerHTML = `
+    <label class="block mb-1 text-black font-medium">Product</label>
+    <select>
+      <option>Product 1</option>
+      <option>Product 2</option>
+      <option>Product 3</option>
+    </select>
+  `;
+  row.appendChild(productBox);
+
+  // Quantity box
+  const qtyBox = document.createElement('div');
+  qtyBox.className = 'w-24 frosted-box';
+  qtyBox.innerHTML = `
+    <label class="block mb-1 text-black font-medium">Qty</label>
+    <input type="number" min="1" value="1">
+  `;
+  row.appendChild(qtyBox);
+
+  productList.appendChild(row);
+}
+
+// Remove last row
+function removeLastProductRow() {
+  const productList = document.getElementById('product-list');
+  if (productList.lastChild) {
+    productList.removeChild(productList.lastChild);
+  }
+}
+</script>
+
+
+
+
+<!-- EmailJS and Dynamic Logic Script -->
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+<script>
+  emailjs.init("DNDiTeNaOAgiO97ux");
+
+const productsByCategory = {
+  "Solar Sense Basic ": [
+    "Real-time UV Index Detection for Sun Safety.",
+    
+ 
+  ],
+
+  "Solar Sense Sport": [
+    "UV Monitoring with Step Counting, Sleep Tracking, and Advanced Fitness Insights.",
+    
+  ],
+
+  "Solar Sense AI ": [
+    "Full-spectrum UV Monitoring, Smart Fitness Features, and Integrated AI Voice Assistant for Seamless Interaction.",
+    
+ 
+],
+
+};
+
+
+  
+
+  function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("show");
+  }
+
+  function toggleSubmenu() {
+    const submenu = document.getElementById("productSubmenu");
+    const icon = document.getElementById("toggle-icon");
+    const visible = submenu.style.display === "flex";
+    submenu.style.display = visible ? "none" : "flex";
+    icon.textContent = visible ? "＋" : "－";
+  }
+
+  function toggleTheme() {
+    const theme = localStorage.getItem("site-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("site-theme", theme);
+  }
+
+  document.documentElement.setAttribute("data-theme", localStorage.getItem("site-theme") || "dark");
+
+  function addProductRow() {
+    const row = document.createElement('div');
+    row.className = 'flex flex-wrap gap-3 items-center';
+
+    const categorySelect = document.createElement('select');
+    categorySelect.className = 'category w-40 border border-black rounded-md px-4 py-2 text-black';
+    categorySelect.required = true;
+    categorySelect.innerHTML = `<option value="">Select Product</option>` + Object.keys(productsByCategory)
+      .map(cat => `<option value="${cat}">${cat}</option>`)
+      .join('');
+
+    const productSelect = document.createElement('select');
+    productSelect.className = 'product-name w-full border border-black rounded-md px-4 py-2 text-black';
+    productSelect.required = true;
+    productSelect.innerHTML = `<option value="">Specification</option>`;
+
+    categorySelect.addEventListener('change', () => {
+      const selectedCategory = categorySelect.value;
+      productSelect.innerHTML = `<option value="">Select Product</option>`;
+      if (productsByCategory[selectedCategory]) {
+        productSelect.innerHTML += productsByCategory[selectedCategory]
+          .map(p => `<option value="${p}">${p}</option>`)
+          .join('');
+      }
+    });
+
+    const qtyInput = document.createElement('input');
+    qtyInput.type = 'number';
+    qtyInput.min = '1';
+    qtyInput.value = '1';
+    qtyInput.className = 'product-qty w-28 border border-black rounded-md px-4 py-2 text-black placeholder-black';
+    qtyInput.placeholder = "Qty";
+    qtyInput.required = true;
+
+    row.appendChild(categorySelect);
+    row.appendChild(productSelect);
+    row.appendChild(qtyInput);
+
+    document.getElementById('product-list').appendChild(row);
+  }
+
+  function removeLastProductRow() {
+    const list = document.getElementById('product-list');
+    if (list.lastChild) list.removeChild(list.lastChild);
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    addProductRow();
+
+    // ✅ Setup Payment Method selection logic
+    const paymentLabels = document.querySelectorAll('.payment-option');
+    paymentLabels.forEach(label => {
+      const input = label.querySelector('input');
+      input.addEventListener('change', () => {
+        paymentLabels.forEach(el => el.classList.remove('selected'));
+        label.classList.add('selected');
+      });
+    });
+  });
+
+  document.getElementById("orderForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const phone = document.getElementById("phone").value;
+    const address = document.getElementById("address").value;
+
+    // ✅ Get selected payment method (custom radio)
+    const paymentRadio = document.querySelector('input[name="payment"]:checked');
+    const payment = paymentRadio ? paymentRadio.value : "Not Selected";
+
+    const productNames = document.querySelectorAll(".product-name");
+    const productQtys = document.querySelectorAll(".product-qty");
+
+    let productList = "";
+    for (let i = 0; i < productNames.length; i++) {
+      const product = productNames[i].value;
+      const qty = productQtys[i].value;
+      if (product && qty) {
+        productList += `• ${product} (Qty: ${qty})\n`;
+      }
+    }
+
+    const orderText = `
+📦 Order Details from Network's 21
+
+👤 Customer Info:
+--------------------------
+Name: ${name}
+Email: ${email}
+Phone: ${phone}
+Address: ${address}
+
+📦 Products Ordered:
+--------------------------
+${productList}
+
+💳 Payment Method: ${payment}
+    `;
+
+    const blob = new Blob([orderText], { type: "application/msword" });
+    const fileURL = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = fileURL;
+    link.download = `${name.replace(/\s/g, "_")}_Order.doc`;
+    link.click();
+
+    const params = {
+      to_name: "Admin",
+      from_name: name,
+      from_email: email,
+      phone: phone,
+      address: address,
+      payment: payment,
+      products: productList,
+      message: orderText
+    };
+
+    emailjs.send("service_igzd5wt", "template_qq31r5g", params)
+      .then(() => alert("✅ Order sent and Word file downloaded."))
+      .catch(err => alert("❌ Failed to send email. Please try again."));
+  });
+</script>
+<script>
+document.querySelector('button[type="reset"]').addEventListener("click", function (e) {
+  e.preventDefault(); // stop default reset
+
+  // ✅ Reset the form fields
+  document.getElementById("orderForm").reset();
+
+  // ✅ Reset payment method highlight
+  document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+  document.querySelectorAll('input[name="payment"]').forEach(input => input.checked = false);
+
+  // ✅ Clear products and add one empty row
+  const productList = document.getElementById('product-list');
+  productList.innerHTML = '';
+  addProductRow();
+});
+</script>
+
+
+</body>
+</html>

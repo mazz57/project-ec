@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Watch Settings - UV-Aware Band</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .glass { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col relative font-sans bg-[url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center bg-fixed">
+
+  <!-- Overlay -->
+  <div class="flex-1 bg-slate-900/50 backdrop-blur-xl flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white/10 backdrop-blur-md border-b border-white/20 sticky top-0 z-50 p-4 flex justify-between items-center">
+      <h1 class="text-xl font-bold text-black">Watch Settings</h1>
+      <a href="index.html" class="text-black hover:text-gray-700">🏠 Home</a>
+    </header>
+
+    <!-- Main -->
+    <main class="flex-1 max-w-xl mx-auto w-full px-4 py-8">
+      <section class="glass bg-white/10 border border-white/20 p-6 rounded-2xl shadow-lg space-y-6">
+        
+        <h2 class="text-xl font-semibold text-white">Customize Your Watch Features</h2>
+
+        <!-- Toggle Features -->
+        <div class="space-y-4 text-slate-200">
+          <!-- UV Alerts -->
+          <div class="flex items-center justify-between">
+            <span>UV Alerts</span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="uvAlerts" class="sr-only peer">
+              <div class="w-11 h-6 bg-white/20 rounded-full peer-checked:bg-sky-500 transition"></div>
+              <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full peer-checked:translate-x-5 transition"></div>
+            </label>
+          </div>
+
+          <!-- Heart Rate Monitoring -->
+          <div class="flex items-center justify-between">
+            <span>Heart Rate Monitoring</span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="hrMonitor" class="sr-only peer">
+              <div class="w-11 h-6 bg-white/20 rounded-full peer-checked:bg-sky-500 transition"></div>
+              <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full peer-checked:translate-x-5 transition"></div>
+            </label>
+          </div>
+
+          <!-- Step Tracking -->
+          <div class="flex items-center justify-between">
+            <span>Step Tracking</span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="stepsTracking" class="sr-only peer">
+              <div class="w-11 h-6 bg-white/20 rounded-full peer-checked:bg-sky-500 transition"></div>
+              <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full peer-checked:translate-x-5 transition"></div>
+            </label>
+          </div>
+
+          <!-- Sleep Monitoring -->
+          <div class="flex items-center justify-between">
+            <span>Sleep Monitoring</span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="sleepMonitoring" class="sr-only peer">
+              <div class="w-11 h-6 bg-white/20 rounded-full peer-checked:bg-sky-500 transition"></div>
+              <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full peer-checked:translate-x-5 transition"></div>
+            </label>
+          </div>
+
+          <!-- Notifications -->
+          <div class="flex items-center justify-between">
+            <span>Notifications</span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="notifications" class="sr-only peer">
+              <div class="w-11 h-6 bg-white/20 rounded-full peer-checked:bg-sky-500 transition"></div>
+              <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full peer-checked:translate-x-5 transition"></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Custom Settings -->
+        <div>
+          <label class="block text-slate-200 mb-1">Daily Step Goal</label>
+          <input type="number" id="stepGoal" placeholder="10000" class="w-full rounded-xl p-2 bg-white/10 border border-white/20 text-slate-100 placeholder-slate-400">
+        </div>
+
+        <div>
+          <label class="block text-slate-200 mb-1">Heart Rate Alert Threshold (BPM)</label>
+          <input type="number" id="hrThreshold" placeholder="120" class="w-full rounded-xl p-2 bg-white/10 border border-white/20 text-slate-100 placeholder-slate-400">
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex gap-4">
+          <button id="saveSettings" class="flex-1 bg-sky-500 hover:bg-sky-400 text-black font-semibold py-2 rounded-xl transition">Save Settings</button>
+          <button id="deleteSettings" class="flex-1 bg-rose-500 hover:bg-rose-400 text-white font-semibold py-2 rounded-xl transition">Reset Settings</button>
+        </div>
+      </section>
+    </main>
+
+
+
+  <script>
+    // Load saved settings
+    window.addEventListener("DOMContentLoaded", () => {
+      if(localStorage.getItem("watchSettings")){
+        const settings = JSON.parse(localStorage.getItem("watchSettings"));
+        document.getElementById("uvAlerts").checked = settings.uvAlerts || false;
+        document.getElementById("hrMonitor").checked = settings.hrMonitor || false;
+        document.getElementById("stepsTracking").checked = settings.stepsTracking || false;
+        document.getElementById("sleepMonitoring").checked = settings.sleepMonitoring || false;
+        document.getElementById("notifications").checked = settings.notifications || false;
+        document.getElementById("stepGoal").value = settings.stepGoal || "";
+        document.getElementById("hrThreshold").value = settings.hrThreshold || "";
+      }
+    });
+
+    // Save Settings
+    document.getElementById("saveSettings").addEventListener("click", () => {
+      const settings = {
+        uvAlerts: document.getElementById("uvAlerts").checked,
+        hrMonitor: document.getElementById("hrMonitor").checked,
+        stepsTracking: document.getElementById("stepsTracking").checked,
+        sleepMonitoring: document.getElementById("sleepMonitoring").checked,
+        notifications: document.getElementById("notifications").checked,
+        stepGoal: document.getElementById("stepGoal").value,
+        hrThreshold: document.getElementById("hrThreshold").value
+      };
+      localStorage.setItem("watchSettings", JSON.stringify(settings));
+      alert("Settings saved successfully!");
+    });
+
+    // Delete/Reset Settings
+    document.getElementById("deleteSettings").addEventListener("click", () => {
+      if(confirm("Are you sure you want to reset all settings?")){
+        localStorage.removeItem("watchSettings");
+        document.querySelectorAll("input[type=checkbox]").forEach(el => el.checked = false);
+        document.getElementById("stepGoal").value = "";
+        document.getElementById("hrThreshold").value = "";
+      }
+    });
+  </script>
+</body>
+</html>

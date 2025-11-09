@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Find My Devices — Persistent</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    .glass { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+    .pulse { animation: pulse 1.6s infinite; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(59,130,246,0.25); }
+      70% { box-shadow: 0 0 0 14px rgba(59,130,246,0); }
+      100% { box-shadow: 0 0 0 0 rgba(59,130,246,0); }
+    }
+
+    .device-animate { animation: slideIn 0.6s ease-out forwards; opacity: 0; transform: translateY(20px); }
+    @keyframes slideIn { to { opacity: 1; transform: translateY(0); } }
+
+    .device-glow { animation: glow 2s ease-in-out infinite alternate; }
+    @keyframes glow { from { box-shadow: 0 0 12px rgba(59,130,246,0.4); } to { box-shadow: 0 0 28px rgba(59,130,246,0.8); } }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fadeIn { animation: fadeIn 0.5s ease forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center text-slate-100 font-sans">
+
+  <!-- Overlay for blur -->
+  <div class="flex-1 bg-slate-900/50 backdrop-blur-xl flex flex-col">
+
+<!-- Header -->
+<header class="bg-white/10 backdrop-blur-xl border-b border-white/20 sticky top-0 z-50 p-4 flex justify-between items-center">
+  <h1 class="text-xl font-bold text-black">Find my devices</h1>
+  <a href="index.html" class="text-black hover:text-gray-700">🏠 Home</a>
+</header>
+
+    <!-- Main -->
+    <main class="flex-1 max-w-xl mx-auto w-full px-4 py-8 space-y-6">
+
+      <!-- Discover Card -->
+      <section class="glass bg-white/6 border border-white/8 p-6 rounded-2xl shadow-lg flex flex-col items-center gap-5 text-center">
+        <div class="w-36 h-72 rounded-2xl bg-slate-800 flex items-center justify-center border border-white/10 overflow-hidden p-4 device-glow">
+          <svg viewBox="0 0 120 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" fill="none">
+            <rect x="12" y="8" width="96" height="224" rx="16" fill="#0b1220" stroke="#ffffff18" stroke-width="2"/>
+            <rect x="22" y="18" width="76" height="196" rx="10" fill="#0000004a"/>
+            <rect x="86" y="48" width="4" height="28" rx="1.5" fill="#ffffff0a"/>
+          </svg>
+        </div>
+
+        <div>
+          <h2 class="text-2xl font-semibold text-white">Discover nearby devices</h2>
+          <p class="mt-2 text-slate-300">Auto-detecting nearby devices...</p>
+        </div>
+
+        <p class="text-slate-300">Place the phone close to the target device.</p>
+        <p id="noDevicesMsg" class="mt-3 text-amber-400 font-semibold">No devices found. Start scanning.</p>
+
+        <div class="mt-1">
+          <div id="scanIndicator" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800/60" role="status" aria-live="polite">
+            <span class="w-3 h-3 rounded-full bg-sky-400 pulse"></span>
+            <span class="text-sm text-slate-300">Idle…</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Devices List -->
+      <section class="glass bg-white/4 border border-white/6 p-4 rounded-2xl shadow-inner space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sky-300 font-semibold">Nearby devices</h3>
+          <span class="text-sm text-slate-400">Real-time</span>
+        </div>
+
+        <div id="devicesList" class="flex flex-col gap-3">
+          <div id="devicesEmpty" class="text-slate-400 text-sm">No devices detected yet.</div>
+        </div>
+
+        <div class="flex justify-between pt-2">
+          <div class="flex gap-2">
+            <button id="scanBtn" class="bg-sky-600 hover:bg-sky-500 px-4 py-2 rounded-xl text-white">🔎 Scan</button>
+            <button id="clearSaved" class="bg-rose-600 hover:bg-rose-500 px-4 py-2 rounded-xl text-white">Clear</button>
+          </div>
+          <div class="text-sm text-slate-400">Requires HTTPS</div>
+        </div>
+      </section>
+    </main>
+
+ 
+
+<script>
+  const devicesList = document.getElementById("devicesList");
+  const devicesEmpty = document.getElementById("devicesEmpty");
+  const scanBtn = document.getElementById("scanBtn");
+  const scanIndicator = document.getElementById("scanIndicator").querySelector("span:last-child");
+
+  function addDeviceToUI(name, id) {
+    if (devicesEmpty) devicesEmpty.remove();
+
+    if (document.getElementById("device-" + id)) return;
+
+    const deviceItem = document.createElement("div");
+    deviceItem.id = "device-" + id;
+    deviceItem.className =
+      "bg-slate-800/60 p-3 rounded-xl flex justify-between items-center text-white animate-fadeIn";
+    deviceItem.innerHTML = `
+      <span>📱 ${name || "Unknown Device"}</span>
+      <span class="text-sm text-slate-400">ID: ${id}</span>
+    `;
+    devicesList.appendChild(deviceItem);
+  }
+
+  async function startScan() {
+    try {
+      scanIndicator.textContent = "Scanning…";
+
+      // Request device (system popup)
+      const device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: []
+      });
+
+      addDeviceToUI(device.name, device.id);
+      scanIndicator.textContent = "Idle…";
+    } catch (err) {
+      console.error("Bluetooth scan failed:", err);
+      alert("❌ " + err);
+      scanIndicator.textContent = "Idle…";
+    }
+  }
+
+  scanBtn.addEventListener("click", startScan);
+
+  document.getElementById("clearSaved").addEventListener("click", () => {
+    devicesList.innerHTML = `<div id="devicesEmpty" class="text-slate-400 text-sm">No devices detected yet.</div>`;
+  });
+</script>
+
+</body>
+</html>
+
